@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>高三冲刺学习看板</title>
+<style>
+  :root{
+    --bg:#0f1220; --panel:#191d31; --panel2:#212741; --line:#2c3352;
+    --txt:#eef1ff; --sub:#a9b1d6; --muted:#727ba6;
+    --accent:#7c8cff; --accent2:#49d6c4; --danger:#ff6b81; --warn:#ffc25c; --ok:#4fd39a;
+    --red:#ff5d6c; --green:#3fd39a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#0d1020 0%,#141a30 55%,#0d1020 100%);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh;line-height:1.5}
+  img{max-width:100%;height:auto}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 18px 80px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:50px;height:50px;border-radius:15px;background:linear-gradient(135deg,#7c8cff,#49d6c4);
+    display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 8px 24px rgba(124,140,255,.35)}
+  .brand h1{margin:0;font-size:clamp(22px,3.2vw,30px);letter-spacing:.5px}
+  .brand p{margin:2px 0 0;color:var(--sub);font-size:13px}
+  .countdown{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 18px;text-align:center}
+  .countdown b{display:block;font-size:28px;color:var(--accent2)}
+  .countdown span{font-size:12px;color:var(--sub)}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px}
+  .kpi{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative;overflow:hidden}
+  .kpi .ic{position:absolute;right:14px;top:12px;font-size:30px;opacity:.18}
+  .kpi .lbl{color:var(--sub);font-size:13px}
+  .kpi .val{font-size:34px;font-weight:700;margin-top:6px}
+  .kpi .hint{font-size:12px;color:var(--muted);margin-top:2px}
+  .kpi.a .val{color:var(--accent)} .kpi.b .val{color:var(--accent2)}
+  .kpi.c .val{color:var(--warn)} .kpi.d .val{color:var(--danger)}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .tab{background:transparent;color:var(--sub);border:1px solid transparent;border-radius:10px;padding:9px 16px;font-size:15px;cursor:pointer;transition:.2s}
+  .tab:hover{color:var(--txt);background:var(--panel)}
+  .tab.active{background:linear-gradient(135deg,#7c8cff33,#49d6c433);color:var(--txt);border-color:var(--accent)}
+
+  .view{display:none}
+  .view.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .grid2{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+  .card h2{margin:0 0 4px;font-size:18px}
+  .card .desc{color:var(--sub);font-size:13px;margin:0 0 16px}
+  .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:12px;color:var(--sub)}
+  input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    border-radius:9px;padding:9px 11px;font-size:14px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:64px}
+  .btn{background:linear-gradient(135deg,#7c8cff,#6a7bf0);color:#fff;border:none;border-radius:9px;
+    padding:10px 16px;font-size:14px;cursor:pointer;font-weight:600}
+  .btn:hover{filter:brightness(1.1)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--sub)}
+  .btn.mini{padding:4px 9px;font-size:12px;border-radius:7px}
+  .btn.del{background:transparent;border:1px solid var(--danger);color:var(--danger);padding:3px 9px;font-size:12px;border-radius:7px;cursor:pointer}
+  .actions{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-top:2px}
+  .msg{font-size:13px;color:var(--accent2);min-height:18px}
+
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .toolbar select,.toolbar input{width:auto;min-width:130px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--sub);font-weight:500;font-size:12px}
+  tbody tr:hover{background:#ffffff08}
+  .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:#7c8cff22;color:#aeb8ff}
+  .tag.g{background:#4fd39a22;color:var(--ok)} .tag.w{background:#ffc25c22;color:var(--warn)}
+  .tag.r{background:#ff6b8122;color:var(--danger)} .tag.b{background:#49d6c422;color:var(--accent2)}
+  .empty,.loading{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
+  .err{color:var(--danger)}
+
+  .chart-wrap{width:100%;overflow-x:auto}
+  svg{display:block;width:100%;height:auto;min-width:0}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--sub)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+
+  .mistake-item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .mistake-item .hd{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+  .mistake-item .q{font-weight:600;font-size:15px}
+  .mistake-item .meta{color:var(--sub);font-size:12px;margin-top:6px}
+  .mistake-item .ans{color:var(--txt);font-size:13px;margin-top:8px;background:#0c1020aa;padding:9px 11px;border-radius:8px;border-left:3px solid var(--accent)}
+  .mistake-item a{color:var(--accent2);font-size:12px}
+
+  .resource{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .res-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px;display:block;color:var(--txt);text-decoration:none;transition:.2s}
+  .res-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .res-card b{display:block;margin-bottom:4px}
+  .res-card span{font-size:12px;color:var(--sub)}
+  .note{background:#7c8cff12;border:1px dashed var(--accent);border-radius:12px;padding:14px;color:var(--sub);font-size:13px;margin-top:16px}
+
+  @media(max-width:760px){
+    .grid2{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:420px){ .kpis{grid-template-columns:1fr} }
+
+  /* ---- 登录/注册 ---- */
+  .userbar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub);margin-left:auto}
+  .userbar #userEmail{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .auth-screen{position:fixed;inset:0;z-index:20000;background:radial-gradient(1200px 600px at 50% -10%,#242a4a,#0f1220 60%);display:flex;align-items:center;justify-content:center;padding:20px}
+  .auth-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px 28px;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+  .auth-logo{font-size:44px;text-align:center;margin-bottom:6px}
+  .auth-card h1{font-size:22px;text-align:center;margin:0 0 6px}
+  .auth-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 22px}
+  .auth-tabs{display:flex;gap:8px;background:var(--panel2);border-radius:10px;padding:4px;margin-bottom:20px}
+  .auth-tab{flex:1;padding:9px;border:0;border-radius:8px;background:transparent;color:var(--sub);font-size:14px;cursor:pointer;transition:.2s}
+  .auth-tab.active{background:var(--accent);color:#fff;font-weight:600}
+  .auth-card label{display:block;font-size:13px;color:var(--sub);margin:14px 0 6px}
+  .auth-card input[type=email],.auth-card input[type=password]{width:100%;box-sizing:border-box;padding:11px 13px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-size:14px;outline:none}
+  .auth-card input:focus{border-color:var(--accent)}
+  .auth-msg{min-height:18px;font-size:12px;color:var(--danger);margin:12px 0 4px}
+  .auth-msg.ok{color:var(--ok)}
+  .auth-submit{width:100%;padding:12px;font-size:15px;margin-top:4px}
+  .auth-submit:disabled{opacity:.6;cursor:not-allowed}
+  .auth-tip{text-align:center;font-size:12px;color:var(--muted);margin:18px 0 0}
+</style>
+</head>
+<body>
+<!-- 登录/注册遮罩 -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">📘</div>
+    <h1>高三冲刺学习看板</h1>
+    <p class="auth-sub">登录后，你的成绩、任务与错题将安全同步到云端</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-mode="login">登录</button>
+      <button type="button" class="auth-tab" data-mode="signup">注册</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label>邮箱</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+      <label>密码</label>
+      <input id="authPassword" type="password" placeholder="至少 6 位" autocomplete="current-password" required>
+      <p id="authMsg" class="auth-msg"></p>
+      <button type="submit" class="btn auth-submit" id="authSubmit">登录</button>
+    </form>
+    <p class="auth-tip" id="authTip">还没有账号？点上方「注册」即可创建</p>
+  </div>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">📘</div>
+      <div>
+        <h1>高三冲刺学习看板</h1>
+        <p>成绩 · 任务 · 错题 —— 每一分努力都看得见</p>
+      </div>
+    </div>
+    <div class="countdown">
+      <b id="streakDays">—</b>
+      <span>已记录学习天数</span>
+    </div>
+    <div id="userBar" class="userbar" style="display:none">
+      <span id="userEmail"></span>
+      <button type="button" class="btn ghost mini" id="btnLogout">退出</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi a"><div class="ic">📝</div><div class="lbl">考试记录</div><div class="val" id="kpiExam">0</div><div class="hint">累计录入成绩次数</div></div>
+    <div class="kpi b"><div class="ic">📈</div><div class="lbl">最近平均分</div><div class="val" id="kpiAvg">—</div><div class="hint">按得分率折算百分制</div></div>
+    <div class="kpi c"><div class="ic">✅</div><div class="lbl">待办任务</div><div class="val" id="kpiTask">0</div><div class="hint">未完成的学习任务</div></div>
+    <div class="kpi d"><div class="ic">📕</div><div class="lbl">待攻克错题</div><div class="val" id="kpiWrong">0</div><div class="hint">尚未完全掌握</div></div>
+  </div>
+
+  <p class="msg" id="globalMsg" role="status"></p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-view="v-score">📊 成绩趋势</button>
+    <button class="tab" data-view="v-task">✅ 任务管理</button>
+    <button class="tab" data-view="v-mistake">📕 错题本</button>
+    <button class="tab" data-view="v-bank">📄 试卷题库</button>
+    <button class="tab" data-view="v-answer">✅ 答案解析</button>
+    <button class="tab" data-view="v-lib">🔗 题库资源</button>
+  </div>
+
+  <!-- 成绩趋势 -->
+  <section class="view active" id="v-score">
+    <div class="grid2">
+      <div class="card">
+        <h2>录入一次考试成绩</h2>
+        <p class="desc">填写分数后，系统自动计算得分率并绘制趋势曲线。</p>
+        <form class="form-grid" id="formScore" novalidate>
+          <div class="field"><label>考试名称</label><input name="考试名称" placeholder="如：高三一模" required></div>
+          <div class="field"><label>科目</label><select data-select="score:科目" name="科目" required><option value>请选择</option></select></div>
+          <div class="field"><label>分数</label><input name="分数" placeholder="如：125" required step="0.5" type="number"></div>
+          <div class="field"><label>满分</label><input name="满分" required step="0.5" type="number" value="150"></div>
+          <div class="field"><label>班级排名</label><input name="班级排名" placeholder="选填" step="1" type="number"></div>
+          <div class="field"><label>考试日期</label><input name="考试日期" required type="date"></div>
+          <div class="field full"><label>备注（选填）</label><input name="备注" placeholder="如：难度偏大 / 进步明显"></div>
+          <div class="actions"><button class="btn" type="submit">保存成绩</button><span class="msg" id="msgScore"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>得分率趋势</h2>
+        <p class="desc">纵轴为得分率（分数 ÷ 满分 × 100%），按考试日期排列。</p>
+        <div class="legend" id="scoreLegend"></div>
+        <div class="chart-wrap"><div class="loading" id="scoreChart">加载中…</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">成绩记录</h2>
+        <select id="filterScoreSubject"><option value>全部科目</option></select>
+        <button class="btn ghost mini" id="clearScoreFilter">重置</button>
+      </div>
+      <table>
+        <thead><tr><th>考试</th><th>科目</th><th>分数</th><th>得分率</th><th>排名</th><th>日期</th><th>操作</th></tr></thead>
+        <tbody id="scoreBody"><tr><td class="loading" colspan="7">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 任务管理 -->
+  <section class="view" id="v-task">
+    <div class="grid2">
+      <div class="card">
+        <h2>添加学习任务</h2>
+        <p class="desc">按科目拆解目标，完成后点状态即可切换。</p>
+        <form class="form-grid" id="formTask" novalidate>
+          <div class="field full"><label>任务名称</label><input name="任务名称" placeholder="如：刷完数学导数专题卷" required></div>
+          <div class="field"><label>科目</label><select data-select="task:科目" name="科目" required><option value>请选择</option></select></div>
+          <div class="field"><label>优先级</label><select data-select="task:优先级" name="优先级" required><option value>请选择</option></select></div>
+          <div class="field"><label>状态</label><select data-select="task:状态" name="状态" required><option value>请选择</option></select></div>
+          <div class="field"><label>截止日期</label><input name="截止日期" type="date"></div>
+          <div class="field full"><label>备注（选填）</label><input name="备注" placeholder="如：限时 40 分钟"></div>
+          <div class="actions"><button class="btn" type="submit">添加任务</button><span class="msg" id="msgTask"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>任务进度</h2>
+        <p class="desc">按状态统计，快速掌握复习节奏。</p>
+        <div class="loading" id="taskStats">加载中…</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">任务清单</h2>
+        <select id="filterTaskStatus"><option value>全部状态</option></select>
+        <button class="btn ghost mini" id="clearTaskFilter">重置</button>
+      </div>
+      <table>
+        <thead><tr><th>任务</th><th>科目</th><th>优先级</th><th>状态</th><th>截止日期</th><th>操作</th></tr></thead>
+        <tbody id="taskBody"><tr><td class="loading" colspan="6">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 错题本 -->
+  <section class="view" id="v-mistake">
+    <div class="grid2">
+      <div class="card">
+        <h2>记录一道错题</h2>
+        <p class="desc">写清错因与正解，复习效率翻倍。</p>
+        <form class="form-grid" id="formMistake" novalidate>
+          <input id="mistakeBankId" name="来源题目ID" type="hidden">
+          <div class="field full"><button class="btn ghost" id="openBankPicker" type="button" style="width:100%">🔍 从试卷题库选题（搜索已上传试卷的题目，一键填充）</button></div>
+          <div class="field full"><label>题目 / 知识点</label><input name="题目知识点" placeholder="如：函数零点与导数结合题" required></div>
+          <div class="field"><label>科目</label><select data-select="mistake:科目" name="科目" required><option value>请选择</option></select></div>
+          <div class="field"><label>错因</label><select data-select="mistake:错因" name="错因" required><option value>请选择</option></select></div>
+          <div class="field"><label>掌握程度</label><select data-select="mistake:掌握程度" name="掌握程度" required><option value>请选择</option></select></div>
+          <div class="field"><label>记录日期</label><input name="记录日期" required type="date"></div>
+          <div class="field full"><label>题目来源链接（选填，可粘贴题库题目网址）</label><input name="题目链接" placeholder="https://..."></div>
+          <div class="field full"><label>正解 / 复盘（选填）</label><textarea name="正解复盘" placeholder="正确思路、易错点、下次注意…"></textarea></div>
+          <div class="actions"><button class="btn" type="submit">加入错题本</button><span class="msg" id="msgMistake"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>错题分布</h2>
+        <p class="desc">按科目统计，找出最该补的短板。</p>
+        <div class="loading" id="mistakeStats">加载中…</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">错题清单</h2>
+        <select id="filterMistakeSubject"><option value>全部科目</option></select>
+        <select id="filterMistakeMaster"><option value>全部掌握程度</option></select>
+        <button class="btn ghost mini" id="clearMistakeFilter">重置</button>
+      </div>
+      <div id="mistakeBody"><div class="loading">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- 试卷题库 -->
+  <section class="view" id="v-bank">
+    <div class="card">
+      <h2>📄 试卷题库 · 自动解析</h2>
+      <p class="desc">来源：2027届广东省高三11月上进联考 · 化学（共20题，100分）。带「含图」标记的题含结构式/装置图，文字层无法完整还原图形，请对照原卷查看。</p>
+      <div class="toolbar">
+        <select id="filterBankPaper"><option value>全部试卷</option></select>
+        <select id="filterBankType"><option value>全部题型</option><option value="选择题">选择题</option><option value="非选择题">非选择题</option></select>
+        <select id="filterBankFig"><option value>全部题目</option><option value="是">仅含图题</option><option value="否">仅纯文字题</option></select>
+        <input id="searchBank" placeholder="搜索题干关键词，如：石墨烯">
+        <button class="btn ghost mini" id="resetBank">重置</button>
+        <span class="msg" id="bankCount"></span>
+      </div>
+      <div class="note" id="paperStats" style="margin:0 0 14px"></div>
+      <div id="bankBody"><div class="loading">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- 答案解析 -->
+  <section class="view" id="v-answer">
+    <div class="card">
+      <h2>✅ 答案解析 · 自动对应题目</h2>
+      <p class="desc">答案按「试卷 + 题号」自动匹配到对应题目。把答案文本或答案图片发给我，我解析后填入，这里就能逐题查看。未录入的题会标记「待录入」。</p>
+      <div id="answerStats" class="note" style="margin:0 0 14px"></div>
+      <div class="toolbar">
+        <select id="ansPaper"><option value="">全部试卷</option></select>
+        <select id="ansStatus"><option value="">全部题目</option><option value="done">已录入答案</option><option value="todo">待录入答案</option></select>
+        <input id="ansSearch" placeholder="搜索题干或答案">
+        <button type="button" class="btn ghost mini" id="ansToggle">👁 隐藏答案</button>
+        <span id="ansCount" class="msg"></span>
+      </div>
+      <div id="answerBody"><div class="loading">加载中…</div></div>
+    </div>
+  </section>
+
+  <!-- 题库资源 -->
+  <section class="view" id="v-lib">
+    <div class="card">
+      <h2>题库资源快捷入口</h2>
+      <p class="desc">点击直达官方 / 公开题库站点，找题刷题不迷路。</p>
+      <div class="resource">
+        <a class="res-card" href="https://basic.smartedu.cn/" rel="noopener" target="_blank"><b>国家中小学智慧教育平台</b><span>教育部官方，课程与习题资源免费</span></a>
+        <a class="res-card" href="https://www.zujuan.com/" rel="noopener" target="_blank"><b>组卷网</b><span>按知识点/难度组卷，含高考真题</span></a>
+        <a class="res-card" href="https://www.jyeoo.com/" rel="noopener" target="_blank"><b>菁优网</b><span>海量真题与详细解析</span></a>
+        <a class="res-card" href="https://www.gaokao.com/" rel="noopener" target="_blank"><b>高考网</b><span>历年高考真题与模拟题</span></a>
+      </div>
+      <div class="note">
+        <b>关于「对接真实题库」：</b>公开题库普遍没有开放的数据接口，直接把题目自动抓取进看板既不稳定也有版权风险。
+        当前采用更实用的方式：上方提供官方题库入口，同时在「错题本」里可以粘贴任意题库题目的链接作为来源，
+        点开即可回到原题。若你已有自己的题库表格/接口，我可以再帮你把题目数据接进来看板。
+      </div>
+    </div>
+  </section>
+
+  <p style="text-align:center; color:var(--muted); font-size:12px; margin-top:30px">数据保存在你自己的 Supabase 云端 · 换设备也能同步 · 加油，未来可期 ✨</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="supabase-adapter.js"></script>
+<script src="auth.js"></script>
+<script>
+(function(){
+  "use strict";
+  var smart = window.__SMART_PAGE__;
+  var db = smart && smart.database;
+
+  var SUBJECTS = ["语文","数学","英语","物理","化学","生物","政治","历史","地理"];
+  var COLORS = ["#7c8cff","#49d6c4","#ffc25c","#ff6b81","#5ad1ff","#b98cff","#4fd39a","#ff9f5a","#ff6bd6"];
+  var ALL = {score:[], task:[], mistake:[]};
+  var OPT = {score:{}, task:{}, mistake:{}};   // options stored by id and text
+  var state = {score:{}, task:{}, mistake:{}}; // drafts
+
+  // SDK wrappers with hard-coded databaseId literals
+  function dbGetSchema(k){
+    if(k==="score") return db.getSchema({databaseId:"lC2Vprdy0T3ll1TqYu99Ci"});
+    if(k==="task") return db.getSchema({databaseId:"VVod4mLw8rYVsQfistbXKW"});
+    return db.getSchema({databaseId:"bd3RWzyLKZIceBLUp5bWMX"});
+  }
+  function dbQuery(k,cursor){
+    if(k==="score") return db.query({databaseId:"lC2Vprdy0T3ll1TqYu99Ci",pageSize:200,startCursor:cursor});
+    if(k==="task") return db.query({databaseId:"VVod4mLw8rYVsQfistbXKW",pageSize:200,startCursor:cursor});
+    return db.query({databaseId:"bd3RWzyLKZIceBLUp5bWMX",pageSize:200,startCursor:cursor});
+  }
+  function dbAdd(k,props){
+    if(k==="score") return db.addRecord({databaseId:"lC2Vprdy0T3ll1TqYu99Ci",properties:props});
+    if(k==="task") return db.addRecord({databaseId:"VVod4mLw8rYVsQfistbXKW",properties:props});
+    return db.addRecord({databaseId:"bd3RWzyLKZIceBLUp5bWMX",properties:props});
+  }
+  function dbUpdate(k,rowId,props){
+    if(k==="score") return db.updateRecord({databaseId:"lC2Vprdy0T3ll1TqYu99Ci",recordId:rowId,properties:props});
+    if(k==="task") return db.updateRecord({databaseId:"VVod4mLw8rYVsQfistbXKW",recordId:rowId,properties:props});
+    return db.updateRecord({databaseId:"bd3RWzyLKZIceBLUp5bWMX",recordId:rowId,properties:props});
+  }
+  function dbDelete(k,rowId){
+    if(k==="score") return db.deleteRecord({databaseId:"lC2Vprdy0T3ll1TqYu99Ci",recordId:rowId});
+    if(k==="task") return db.deleteRecord({databaseId:"VVod4mLw8rYVsQfistbXKW",recordId:rowId});
+    return db.deleteRecord({databaseId:"bd3RWzyLKZIceBLUp5bWMX",recordId:rowId});
+  }
+  var BANK_ID = "RHuE0GpZ6lBHb5AnTtNYFo";
+  function dbFetchBank(cursor){
+    return db.query({databaseId:BANK_ID,pageSize:200,startCursor:cursor});
+  }
+
+  function $(s,root){return (root||document).querySelector(s);}
+  function $all(s,root){return Array.prototype.slice.call((root||document).querySelectorAll(s));}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+  function optText(k,f,v){
+    var arr=(OPT[k]&&OPT[k][f])||[];
+    if(v==null)return "";
+    for(var i=0;i<arr.length;i++){ if(arr[i].id===v||arr[i].text===v) return arr[i].text; }
+    return typeof v==="string"?v:"";
+  }
+  function optId(k,f,textOrId){
+    var arr=(OPT[k]&&OPT[k][f])||[];
+    for(var i=0;i<arr.length;i++){ if(arr[i].id===textOrId||arr[i].text===textOrId) return arr[i].id; }
+    return null;
+  }
+  function gmsg(t){var e=$("#globalMsg");if(e){e.textContent=t||"";e.className=t&&t.indexOf("失败")>=0?"msg err":"msg";}}
+  function setMsg(id,t,err){var e=$(id);if(e){e.textContent=t||"";e.className=err?"msg err":"msg";}}
+
+  function safe(fn){try{return fn();}catch(e){gmsg("操作失败："+e.message);return null;}}
+
+  // ---- schema ----
+  function loadSchema(k){
+    return dbGetSchema(k).then(function(s){
+      var props=s.properties||[];
+      props.forEach(function(f){
+        if(f.type==="select"&&f.config&&f.config.options){OPT[k][f.name]=f.config.options;}
+      });
+    }).catch(function(e){console.error("[db] schema",k,e);});
+  }
+
+  // ---- full fetch with pagination ----
+  function fetchAll(k){
+    return new Promise(function(resolve){
+      var acc=[], guard=0;
+      function step(cursor){
+        if(guard>100){resolve(acc);return;}
+        dbQuery(k,cursor)
+          .then(function(r){
+            acc=acc.concat(r.results||[]);
+            var next=r.nextCursor;
+            if(r.hasMore&&next&&next!==cursor&&(r.results||[]).length){step(next);}
+            else{resolve(acc);}
+          })
+          .catch(function(e){console.error("[db] query",k,e);gmsg("数据读取失败，请稍后重试");resolve(acc);});
+        guard++;
+      }
+      step();
+    });
+  }
+
+  // ---- select rendering ----
+  function fillSelects(){
+    $all("[data-select]").forEach(function(sel){
+      var p=sel.getAttribute("data-select").split(":");
+      var k=p[0], f=p[1];
+      var arr=(OPT[k]&&OPT[k][f])||[];
+      var keep=sel.value;
+      var ph=sel.querySelector('option[value=""]');
+      sel.innerHTML="";
+      var o0=document.createElement("option");o0.value="";o0.textContent="请选择";sel.appendChild(o0);
+      arr.forEach(function(op){
+        var o=document.createElement("option");o.value=op.id;o.textContent=op.text;sel.appendChild(o);
+      });
+      if(keep) sel.value=keep;
+    });
+    // filter selects
+    fillFilter($("#filterScoreSubject"), SUBJECTS);
+    fillFilter($("#filterTaskStatus"), ["待办","进行中","已完成"]);
+    fillFilter($("#filterMistakeSubject"), SUBJECTS);
+    fillFilter($("#filterMistakeMaster"), ["未掌握","巩固中","已掌握"]);
+  }
+  function fillFilter(sel,texts){
+    if(!sel)return; var keep=sel.value; sel.innerHTML="";
+    var o0=document.createElement("option");o0.value="";o0.textContent=sel.id.indexOf("Subject")>=0?"全部科目":(sel.id.indexOf("Master")>=0?"全部掌握程度":"全部状态");sel.appendChild(o0);
+    texts.forEach(function(t){var o=document.createElement("option");o.value=t;o.textContent=t;sel.appendChild(o);});
+    if(keep)sel.value=keep;
+  }
+
+  // ---- drafts ----
+  function draftSave(form,k){
+    state[k]={};
+    $all("[name]",form).forEach(function(el){state[k][el.name]=el.value;});
+    try{localStorage.setItem("gk_draft_"+k,JSON.stringify(state[k]));}catch(e){}
+  }
+  function draftRestore(form,k){
+    var d=null; try{d=JSON.parse(localStorage.getItem("gk_draft_"+k)||"null");}catch(e){}
+    if(!d)return;
+    $all("[name]",form).forEach(function(el){if(d[el.name]!=null)el.value=d[el.name];});
+  }
+  function draftClear(k){ try{localStorage.removeItem("gk_draft_"+k);}catch(e){} state[k]={}; }
+
+  var debounce=null;
+  function bindDraft(form,k){
+    $all("input,select,textarea",form).forEach(function(el){
+      el.addEventListener("input",function(){clearTimeout(debounce);debounce=setTimeout(function(){draftSave(form,k);},300);});
+      el.addEventListener("change",function(){clearTimeout(debounce);debounce=setTimeout(function(){draftSave(form,k);},300);});
+    });
+  }
+
+  // ---- collect properties ----
+  function collect(form,k){
+    var props={}, missing=false;
+    $all("[name]",form).forEach(function(el){
+      var name=el.name, v=el.value;
+      if(el.hasAttribute("required")&&String(v).trim()==="") missing=true;
+      if(v===""||v==null) return;
+      var sel=$('[data-select="'+k+":"+name+'"]',form);
+      if(sel){ props[name]={select:optId(k,name,v)||v}; return; }
+      if(el.type==="number"){ props[name]={number:parseFloat(v)}; return; }
+      if(el.type==="date"){ props[name]={date:v}; return; }
+      if(name==="题目链接"){ props[name]={url:{text:v,link:v}}; return; }
+      props[name]={text:v};
+    });
+    return missing?null:props;
+  }
+
+  function submit(form,k,msgId,label){
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      var btn=$('[type="submit"]',form);
+      var props=collect(form,k);
+      if(!props){setMsg(msgId,"请填写完整必填项",true);return;}
+      if(btn)btn.disabled=true;
+      setMsg(msgId,"保存中…");
+      dbAdd(k,props)
+        .then(function(){setMsg(msgId,"已保存 ✓");form.reset();draftClear(k);refresh();})
+        .catch(function(err){console.error("[db] add",k,err);setMsg(msgId,"保存失败，请重试",true);})
+        .then(function(){if(btn)btn.disabled=false;});
+    });
+  }
+
+  function updateField(k,row,field,value){
+    var props={}; props[field]=(findSelectField(k,field)?{select:optId(k,field,value)||value}:{text:value});
+    dbUpdate(k,row._id,props)
+      .then(function(){refresh();})
+      .catch(function(err){console.error("[db] update",err);gmsg("更新失败，请重试");});
+  }
+  function findSelectField(k,field){return !!(OPT[k]&&OPT[k][field]);}
+  function del(k,id){
+    if(!window.confirm("确定删除这条记录吗？"))return;
+    dbDelete(k,id)
+      .then(function(){refresh();})
+      .catch(function(err){console.error("[db] delete",err);gmsg("删除失败，请重试");});
+  }
+
+  // ---- renderers ----
+  function tag(text,color){var s=document.createElement("span");s.className="tag "+(color||"");s.textContent=text;return s;}
+
+  function renderKPI(){
+    var exams=ALL.score.length;
+    var avg="—";
+    if(exams){
+      var sum=0,n=0;
+      ALL.score.forEach(function(r){
+        var sc=Number(r["分数"]), full=Number(r["满分"]);
+        if(!isNaN(sc)&&full>0){sum+=sc/full*100;n++;}
+      });
+      if(n)avg=Math.round(sum/n*10)/10;
+    }
+    setText("kpiExam",exams,"lC2Vprdy0T3ll1TqYu99Ci");
+    setText("kpiAvg",avg,"lC2Vprdy0T3ll1TqYu99Ci");
+    var pending=ALL.task.filter(function(r){return optText("task","状态",r["状态"])!=="已完成";}).length;
+    setText("kpiTask",pending,"VVod4mLw8rYVsQfistbXKW");
+    var wrong=ALL.mistake.filter(function(r){return optText("mistake","掌握程度",r["掌握程度"])!=="已掌握";}).length;
+    setText("kpiWrong",wrong,"bd3RWzyLKZIceBLUp5bWMX");
+    // streak = distinct record dates
+    var days={};
+    ALL.score.concat(ALL.task).concat(ALL.mistake).forEach(function(r){
+      var d=r["考试日期"]||r["截止日期"]||r["记录日期"];
+      if(d)days[String(d).slice(0,10)]=1;
+    });
+    setText("streakDays",Object.keys(days).length,"lC2Vprdy0T3ll1TqYu99Ci");
+  }
+  function setText(id,v,dbid){
+    var e=document.getElementById(id);if(!e)return;
+    e.textContent=v;
+    e.setAttribute("data-sp-bindable","database");e.setAttribute("data-sp-database-id",dbid);
+  }
+
+  function renderScoreChart(){
+    var box=$("#scoreChart"); if(!box)return;
+    var rows=ALL.score.filter(function(r){var sc=Number(r["分数"]),f=Number(r["满分"]);return !isNaN(sc)&&f>0;});
+    if(!rows.length){box.className="empty";box.textContent="暂无成绩数据，添加成绩后自动生成趋势曲线";$("#scoreLegend").textContent="";return;}
+    rows.sort(function(a,b){return String(a["考试日期"]||"").localeCompare(String(b["考试日期"]||""));});
+    var subjects=[]; rows.forEach(function(r){var s=optText("score","科目",r["科目"])||"其它";if(subjects.indexOf(s)<0)subjects.push(s);});
+    var W=680,H=280,L=42,R=16,T=16,B=52, iw=W-L-R, ih=H-T-B;
+    var ns="http://www.w3.org/2000/svg";
+    var svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);
+    function ln(x1,y1,x2,y2,c,dash){
+      var l=document.createElementNS(ns,"line");l.setAttribute("x1",x1);l.setAttribute("y1",y1);l.setAttribute("x2",x2);l.setAttribute("y2",y2);
+      l.setAttribute("stroke",c);l.setAttribute("stroke-width","1");if(dash)l.setAttribute("stroke-dasharray",dash);svg.appendChild(l);return l;
+    }
+    function tx(x,y,s,c,anchor,size){
+      var t=document.createElementNS(ns,"text");t.setAttribute("x",x);t.setAttribute("y",y);t.setAttribute("fill",c||"#a9b1d6");
+      t.setAttribute("font-size",size||11);if(anchor)t.setAttribute("text-anchor",anchor);t.textContent=s;svg.appendChild(t);return t;
+    }
+    [0,25,50,75,100].forEach(function(v){
+      var y=T+ih-v/100*ih; ln(L,y,W-R,y,"#2c3352",v===0?"":"3 4"); tx(L-8,y+4,v+"%","#727ba6","end");
+    });
+    var n=rows.length;
+    rows.forEach(function(r,i){
+      var x=n===1?L+iw/2:L+i/(n-1)*iw;
+      var label=String(r["考试名称"]||"").slice(0,6);
+      tx(x,H-B+18,label,"#727ba6","middle",10);
+      var d=String(r["考试日期"]||"").slice(5);
+      if(d)tx(x,H-B+32,d,"#545d88","middle",9);
+    });
+    var legend=$("#scoreLegend");legend.innerHTML="";
+    subjects.forEach(function(sub,si){
+      var color=COLORS[si%COLORS.length];
+      var pts=[];
+      rows.forEach(function(r,i){
+        var s=optText("score","科目",r["科目"])||"其它"; if(s!==sub)return;
+        var sc=Number(r["分数"]),f=Number(r["满分"]);var rate=sc/f*100;
+        var x=n===1?L+iw/2:L+i/(n-1)*iw, y=T+ih-rate/100*ih;
+        pts.push([x,y,r]);
+      });
+      if(!pts.length)return;
+      if(pts.length>1){
+        var poly=document.createElementNS(ns,"polyline");
+        poly.setAttribute("points",pts.map(function(p){return p[0]+","+p[1];}).join(" "));
+        poly.setAttribute("fill","none");poly.setAttribute("stroke",color);poly.setAttribute("stroke-width","2.5");
+        poly.setAttribute("stroke-linejoin","round");svg.appendChild(poly);
+      }
+      pts.forEach(function(p){
+        var c=document.createElementNS(ns,"circle");c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);c.setAttribute("r","4.5");
+        c.setAttribute("fill",color);c.setAttribute("stroke","#191d31");c.setAttribute("stroke-width","2");
+        var sc=Number(p[2]["分数"]),f=Number(p[2]["满分"]);
+        var title=document.createElementNS(ns,"title");title.textContent=p[2]["考试名称"]+" "+sub+"："+sc+"/"+f+"（"+Math.round(sc/f*100)+"%）";
+        c.appendChild(title);svg.appendChild(c);
+      });
+      var lg=document.createElement("span");var dot=document.createElement("i");dot.style.background=color;lg.appendChild(dot);lg.appendChild(document.createTextNode(sub));legend.appendChild(lg);
+    });
+    box.className="chart-wrap";box.innerHTML="";box.appendChild(svg);
+  }
+
+  function renderScoreTable(){
+    var body=$("#scoreBody"); var sf=$("#filterScoreSubject").value;
+    var rows=ALL.score.slice().sort(function(a,b){return String(b["考试日期"]||"").localeCompare(String(a["考试日期"]||""));});
+    if(sf)rows=rows.filter(function(r){return optText("score","科目",r["科目"])===sf;});
+    body.innerHTML="";
+    if(!rows.length){var tr=document.createElement("tr");var td=document.createElement("td");td.colSpan=7;td.className="empty";td.textContent="暂无成绩记录";tr.appendChild(td);body.appendChild(tr);return;}
+    rows.forEach(function(r){
+      var tr=document.createElement("tr");
+      function cell(t){var td=document.createElement("td");td.textContent=t==null?"":t;td.setAttribute("data-sp-bindable","database");td.setAttribute("data-sp-database-id",DB.score);return td;}
+      tr.appendChild(cell(r["考试名称"]));
+      var c2=cell(optText("score","科目",r["科目"]));c2.appendChild(tag(optText("score","科目",r["科目"]),"b"));c2.firstChild.textContent="";tr.appendChild(c2);
+      var sc=Number(r["分数"]),f=Number(r["满分"]);
+      tr.appendChild(cell(sc+(f?"/"+f:"")));
+      var rate=(!isNaN(sc)&&f)?(Math.round(sc/f*1000)/10+"%"):"—";
+      var c4=cell(rate);tr.appendChild(c4);
+      tr.appendChild(cell(r["班级排名"]!=null?r["班级排名"]:"—"));
+      tr.appendChild(cell(r["考试日期"]?String(r["考试日期"]).slice(0,10):"—"));
+      var op=document.createElement("td");var d=document.createElement("button");d.className="btn del";d.textContent="删除";
+      d.onclick=function(){del("score",r._id);};op.appendChild(d);tr.appendChild(op);
+      body.appendChild(tr);
+    });
+  }
+
+  function renderTask(){
+    var body=$("#taskBody"); var st=$("#filterTaskStatus").value;
+    var order={"待办":0,"进行中":1,"已完成":2};
+    var rows=ALL.task.slice();
+    if(st)rows=rows.filter(function(r){return optText("task","状态",r["状态"])===st;});
+    rows.sort(function(a,b){return (order[optText("task","状态",a["状态"])]||0)-(order[optText("task","状态",b["状态"])]||0);});
+    body.innerHTML="";
+    if(!rows.length){var tr=document.createElement("tr");var td=document.createElement("td");td.colSpan=6;td.className="empty";td.textContent="暂无任务，添加一条开始复习吧";tr.appendChild(td);body.appendChild(tr);}
+    rows.forEach(function(r){
+      var tr=document.createElement("tr");
+      function cell(){var td=document.createElement("td");td.setAttribute("data-sp-bindable","database");td.setAttribute("data-sp-database-id",DB.task);return td;}
+      var status=optText("task","状态",r["状态"]);
+      var c0=cell();c0.textContent=r["任务名称"]||"";if(status==="已完成")c0.style.textDecoration="line-through";c0.style.color=status==="已完成"?"#727ba6":"";tr.appendChild(c0);
+      var c1=cell();c1.appendChild(tag(optText("task","科目",r["科目"]),"b"));tr.appendChild(c1);
+      var pri=optText("task","优先级",r["优先级"]);
+      var c2=cell();c2.appendChild(tag(pri,pri==="高"?"r":(pri==="中"?"w":"g")));tr.appendChild(c2);
+      var c3=cell();var b=document.createElement("button");b.className="btn mini "+(status==="已完成"?"ghost":"");
+      b.textContent=status==="已完成"?"✓ 已完成":status; b.onclick=function(){
+        var next=status==="待办"?"进行中":(status==="进行中"?"已完成":"待办");
+        updateField("task",r,"状态",next);
+      };c3.appendChild(b);tr.appendChild(c3);
+      var c4=cell();c4.textContent=r["截止日期"]?String(r["截止日期"]).slice(0,10):"—";tr.appendChild(c4);
+      var op=document.createElement("td");var d=document.createElement("button");d.className="btn del";d.textContent="删除";
+      d.onclick=function(){del("task",r._id);};op.appendChild(d);tr.appendChild(op);
+      body.appendChild(tr);
+    });
+    // stats
+    var box=$("#taskStats");box.innerHTML="";
+    var cnt={"待办":0,"进行中":0,"已完成":0};
+    ALL.task.forEach(function(r){var s=optText("task","状态",r["状态"]);if(cnt[s]!=null)cnt[s]++;});
+    var total=ALL.task.length, done=cnt["已完成"];
+    var pct=total?Math.round(done/total*100):0;
+    [["待办",cnt["待办"],"w"],["进行中",cnt["进行中"],"b"],["已完成",cnt["已完成"],"g"]].forEach(function(x){
+      var line=document.createElement("div");line.style.cssText="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)";
+      var l=document.createElement("span");l.appendChild(tag(x[0],x[2]));var v=document.createElement("b");v.textContent=x[1]+" 项";
+      v.setAttribute("data-sp-bindable","database");v.setAttribute("data-sp-database-id",DB.task);
+      line.appendChild(l);line.appendChild(v);box.appendChild(line);
+    });
+    var p=document.createElement("div");p.style.cssText="margin-top:14px;color:var(--sub);font-size:13px";
+    p.textContent="完成进度："+pct+"%（"+done+"/"+total+"）";
+    p.setAttribute("data-sp-bindable","database");p.setAttribute("data-sp-database-id",DB.task);box.appendChild(p);
+  }
+
+  function renderMistake(){
+    var box=$("#mistakeBody"); var sf=$("#filterMistakeSubject").value, mf=$("#filterMistakeMaster").value;
+    var rows=ALL.mistake.slice().sort(function(a,b){return String(b["记录日期"]||"").localeCompare(String(a["记录日期"]||""));});
+    if(sf)rows=rows.filter(function(r){return optText("mistake","科目",r["科目"])===sf;});
+    if(mf)rows=rows.filter(function(r){return optText("mistake","掌握程度",r["掌握程度"])===mf;});
+    box.innerHTML="";
+    if(!rows.length){var e=document.createElement("div");e.className="empty";e.textContent="暂无错题记录";box.appendChild(e);}
+    rows.forEach(function(r){
+      var item=document.createElement("div");item.className="mistake-item";
+      var hd=document.createElement("div");hd.className="hd";
+      var left=document.createElement("div");
+      var q=document.createElement("div");q.className="q";q.textContent=r["题目知识点"]||"（未命名）";
+      q.setAttribute("data-sp-bindable","database");q.setAttribute("data-sp-database-id",DB.mistake);left.appendChild(q);
+      var meta=document.createElement("div");meta.className="meta";
+      var sub=optText("mistake","科目",r["科目"]), cause=optText("mistake","错因",r["错因"]);
+      meta.appendChild(tag(sub,"b"));meta.appendChild(document.createTextNode(" "));
+      meta.appendChild(tag(cause,"w"));
+      if(r["记录日期"])meta.appendChild(document.createTextNode(" · "+String(r["记录日期"]).slice(0,10)));
+      left.appendChild(meta);hd.appendChild(left);
+      var right=document.createElement("div");right.style.cssText="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap";
+      var master=optText("mistake","掌握程度",r["掌握程度"]);
+      var mb=document.createElement("button");mb.className="btn mini";mb.textContent=master==="已掌握"?"✓ 已掌握":master;
+      mb.onclick=function(){var nx=master==="未掌握"?"巩固中":(master==="巩固中"?"已掌握":"未掌握");updateField("mistake",r,"掌握程度",nx);};
+      right.appendChild(mb);
+      var d=document.createElement("button");d.className="btn del";d.textContent="删除";d.onclick=function(){del("mistake",r._id);};
+      right.appendChild(d);hd.appendChild(right);item.appendChild(hd);
+      if(r["正解复盘"]){var ans=document.createElement("div");ans.className="ans";ans.textContent=r["正解复盘"];
+        ans.setAttribute("data-sp-bindable","database");ans.setAttribute("data-sp-database-id",DB.mistake);item.appendChild(ans);}
+      var link=r["题目链接"]&&r["题目链接"].link;
+      var safeLink=String(link||"").toLowerCase();
+      if(link&&(safeLink.indexOf("http://")===0||safeLink.indexOf("https://")===0)){
+        var a=document.createElement("a");a.href=link;a.target="_blank";a.rel="noopener";a.textContent="查看题目来源 ↗";
+        a.style.cssText="display:inline-block;margin-top:10px";item.appendChild(a);
+      }
+      box.appendChild(item);
+    });
+    // stats
+    var sb=$("#mistakeStats");sb.innerHTML="";
+    var by={}; ALL.mistake.forEach(function(r){var s=optText("mistake","科目",r["科目"])||"其它";by[s]=(by[s]||0)+1;});
+    var keys=Object.keys(by).sort(function(a,b){return by[b]-by[a];});
+    if(!keys.length){sb.className="empty";sb.textContent="暂无错题数据";}
+    else{
+      sb.className="";
+      var max=by[keys[0]];
+      keys.forEach(function(k,i){
+        var row=document.createElement("div");row.style.cssText="margin-bottom:11px";
+        var top=document.createElement("div");top.style.cssText="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px";
+        var nm=document.createElement("span");nm.appendChild(tag(k,COLORS[i%COLORS.length]===undefined?"": "b"));
+        var vv=document.createElement("b");vv.textContent=by[k]+" 题";
+        vv.setAttribute("data-sp-bindable","database");vv.setAttribute("data-sp-database-id",DB.mistake);
+        top.appendChild(nm);top.appendChild(vv);row.appendChild(top);
+        var bar=document.createElement("div");bar.style.cssText="height:8px;background:var(--panel2);border-radius:6px;overflow:hidden";
+        var fill=document.createElement("div");fill.style.cssText="height:100%;width:"+Math.max(6,by[k]/max*100)+"%;background:linear-gradient(90deg,#7c8cff,#49d6c4);border-radius:6px";
+        bar.appendChild(fill);row.appendChild(bar);sb.appendChild(row);
+      });
+    }
+  }
+
+  function renderScoreTableCells(){renderScoreTable();}
+
+  var BANK_ROWS = [];
+  function fetchBankAll(){
+    return new Promise(function(resolve){
+      var acc=[],guard=0;
+      function step(cursor){
+        if(guard>100){resolve(acc);return;}
+        dbFetchBank(cursor).then(function(r){
+          acc=acc.concat(r.results||[]);
+          var nx=r.nextCursor;
+          if(r.hasMore&&nx&&nx!==cursor&&(r.results||[]).length){step(nx);}
+          else{resolve(acc);}
+        }).catch(function(e){console.error("[db] bank query",e);resolve(acc);});
+        guard++;
+      }
+      step();
+    });
+  }
+  function bankPaperList(){
+    var seen={},list=[];
+    BANK_ROWS.forEach(function(r){var p=r["来源试卷"]||"未命名试卷";if(!seen[p]){seen[p]=1;list.push(p);}});
+    return list;
+  }
+  function fillBankPaperSelect(){
+    ["filterBankPaper","pickPaper"].forEach(function(id){
+      var sel=document.getElementById(id);if(!sel)return;
+      var papers=bankPaperList();
+      sel.innerHTML='<option value="">全部试卷</option>';
+      papers.forEach(function(p){var o=document.createElement("option");o.value=p;o.textContent=p;sel.appendChild(o);});
+    });
+    var subj=document.getElementById("pickSubject");
+    if(subj){
+      var ss={};BANK_ROWS.forEach(function(r){if(r["科目"])ss[r["科目"]]=1;});
+      subj.innerHTML='<option value="">全部科目</option>';
+      Object.keys(ss).forEach(function(x){var o=document.createElement("option");o.value=x;o.textContent=x;subj.appendChild(o);});
+    }
+  }
+  function renderPaperStats(){
+    var box=document.getElementById("paperStats");if(!box)return;
+    var papers=bankPaperList();
+    if(!papers.length){box.textContent="题库为空，上传试卷后可在此浏览";return;}
+    var parts=[];
+    papers.forEach(function(p){
+      var n=BANK_ROWS.filter(function(r){return (r["来源试卷"]||"未命名试卷")===p;}).length;
+      parts.push(p+"："+n+"题");
+    });
+    box.textContent="已收录 "+papers.length+" 套试卷 · "+BANK_ROWS.length+" 道题 ｜ "+parts.join("；");
+    box.setAttribute("data-sp-bindable","database");box.setAttribute("data-sp-database-id",BANK_ID);
+  }
+  function filteredBank(){
+    var fp=document.getElementById("filterBankPaper").value;
+    var ft=document.getElementById("filterBankType").value;
+    var ff=document.getElementById("filterBankFig").value;
+    var kw=document.getElementById("searchBank").value.trim();
+    var rows=BANK_ROWS.slice();
+    if(fp)rows=rows.filter(function(r){return (r["来源试卷"]||"未命名试卷")===fp;});
+    if(ft)rows=rows.filter(function(r){return r["题型"]===ft;});
+    if(ff)rows=rows.filter(function(r){return r["含图"]===ff;});
+    if(kw)rows=rows.filter(function(r){return (r["题干"]||"").indexOf(kw)>=0;});
+    rows.sort(function(a,b){var na=parseInt(a["题号"],10)||0,nb=parseInt(b["题号"],10)||0;return na-nb;});
+    return rows;
+  }
+  function renderBank(){
+    var box=document.getElementById("bankBody"); if(!box)return;
+    var rows=filteredBank();
+    var cnt=document.getElementById("bankCount");
+    if(cnt){cnt.textContent="共 "+rows.length+" 题";cnt.setAttribute("data-sp-bindable","database");cnt.setAttribute("data-sp-database-id",BANK_ID);}
+    box.innerHTML="";
+    if(!rows.length){var e=document.createElement("div");e.className="empty";e.textContent="没有匹配的题目";box.appendChild(e);return;}
+    rows.forEach(function(r){
+      var item=document.createElement("div");item.className="mistake-item";
+      var hd=document.createElement("div");hd.className="hd";
+      var left=document.createElement("div");
+      var title=document.createElement("div");title.className="q";
+      title.textContent="第"+r["题号"]+"题 · "+r["题型"]+"（"+r["分值"]+"分）";
+      title.setAttribute("data-sp-bindable","database");title.setAttribute("data-sp-database-id",BANK_ID);
+      left.appendChild(title);
+      if(r["含图"]==="是"){var figTag=document.createElement("span");figTag.className="tag w";figTag.textContent="含图";figTag.style.marginLeft="8px";left.appendChild(figTag);}
+      var src=document.createElement("div");src.className="meta";src.textContent="来源："+(r["来源试卷"]||"—");
+      src.setAttribute("data-sp-bindable","database");src.setAttribute("data-sp-database-id",BANK_ID);left.appendChild(src);
+      var stem=document.createElement("div");stem.className="meta";stem.textContent=r["题干"]||"";
+      stem.setAttribute("data-sp-bindable","database");stem.setAttribute("data-sp-database-id",BANK_ID);
+      left.appendChild(stem);hd.appendChild(left);item.appendChild(hd);
+      if(r["选项"]){var opts=document.createElement("div");opts.className="ans";opts.textContent=r["选项"];
+        opts.setAttribute("data-sp-bindable","database");opts.setAttribute("data-sp-database-id",BANK_ID);item.appendChild(opts);}
+      if(r["答案"]){var ansrow=document.createElement("div");ansrow.className="ans";
+        ansrow.textContent="✓ 答案："+r["答案"];ansrow.style.color="#4ade80";
+        ansrow.setAttribute("data-sp-bindable","database");ansrow.setAttribute("data-sp-database-id",BANK_ID);item.appendChild(ansrow);}
+      box.appendChild(item);
+    });
+  }
+  function initBank(){
+    return fetchBankAll().then(function(rows){
+      BANK_ROWS=rows;fillBankPaperSelect();renderPaperStats();renderBank();
+    });
+  }
+
+  // ---- 题库选题弹窗 ----
+  function renderPickList(){
+    var box=document.getElementById("pickList");if(!box)return;
+    var fp=document.getElementById("pickPaper").value;
+    var fs=document.getElementById("pickSubject").value;
+    var kw=document.getElementById("pickSearch").value.trim();
+    var rows=BANK_ROWS.slice();
+    if(fp)rows=rows.filter(function(r){return (r["来源试卷"]||"未命名试卷")===fp;});
+    if(fs)rows=rows.filter(function(r){return r["科目"]===fs;});
+    if(kw)rows=rows.filter(function(r){return ((r["题干"]||"")+(r["选项"]||"")).indexOf(kw)>=0;});
+    rows.sort(function(a,b){var na=parseInt(a["题号"],10)||0,nb=parseInt(b["题号"],10)||0;return na-nb;});
+    var cnt=document.getElementById("pickCount");
+    if(cnt)cnt.textContent="找到 "+rows.length+" 题";
+    box.innerHTML="";
+    if(!rows.length){var e=document.createElement("div");e.className="empty";e.textContent="没有匹配的题目";box.appendChild(e);return;}
+    rows.forEach(function(r){
+      var item=document.createElement("div");item.className="mistake-item";
+      var hd=document.createElement("div");hd.className="hd";
+      var left=document.createElement("div");
+      var t=document.createElement("div");t.className="q";
+      t.textContent="第"+r["题号"]+"题 · "+r["题型"]+" · "+(r["来源试卷"]||"—");
+      left.appendChild(t);
+      var st=document.createElement("div");st.className="meta";
+      st.textContent=(r["题干"]||"").slice(0,100);left.appendChild(st);hd.appendChild(left);
+      var btn=document.createElement("button");btn.className="btn mini";btn.textContent="选用此题";
+      btn.onclick=function(){pickQuestion(r);};
+      hd.appendChild(btn);item.appendChild(hd);box.appendChild(item);
+    });
+  }
+  function pickQuestion(r){
+    var form=document.getElementById("formMistake");if(!form)return;
+    var titleInput=form.querySelector('[name="题目知识点"]');
+    if(titleInput)titleInput.value="第"+r["题号"]+"题 "+(r["题干"]||"").slice(0,120);
+    var idInput=document.getElementById("mistakeBankId");
+    if(idInput)idInput.value=r._id||"";
+    // 科目：题库是文本，错题本是 select
+    var subjSel=form.querySelector('[data-select="mistake:科目"]');
+    if(subjSel&&r["科目"]){
+      var oid=optId("mistake","科目",r["科目"]);
+      if(oid)subjSel.value=oid;
+    }
+    // 备注里附上来源与选项，避免丢失
+    var noteInput=form.querySelector('[name="正解复盘"]');
+    if(noteInput&&r["选项"]){
+      noteInput.value="【来源】"+(r["来源试卷"]||"")+" 第"+r["题号"]+"题\n【选项】"+r["选项"];
+    }
+    closePicker();
+    setMsg("#msgMistake","已选题，请补充错因和复盘");
+    titleInput&&titleInput.scrollIntoView&&titleInput.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function openPicker(){var p=document.getElementById("bankPicker");if(p)p.style.display="block";renderPickList();}
+  function closePicker(){var p=document.getElementById("bankPicker");if(p)p.style.display="none";}
+  function initPicker(){
+    var open=document.getElementById("openBankPicker"),close=document.getElementById("closeBankPicker");
+    if(open)open.onclick=openPicker;
+    if(close)close.onclick=closePicker;
+    var bp=document.getElementById("bankPicker");
+    if(bp)bp.onclick=function(e){if(e.target===bp)closePicker();};
+    ["pickPaper","pickSubject"].forEach(function(id){var el=document.getElementById(id);if(el)el.onchange=renderPickList;});
+    var sb=document.getElementById("pickSearch");if(sb)sb.oninput=renderPickList;
+  }
+
+  // ---- 答案解析板块 ----
+  var ANSWER_VISIBLE = true;
+  function renderAnswerStats(){
+    var box=document.getElementById("answerStats");if(!box)return;
+    var total=BANK_ROWS.length;
+    var done=BANK_ROWS.filter(function(r){return r["答案"];}).length;
+    var papers={};BANK_ROWS.forEach(function(r){papers[r["来源试卷"]||"未命名试卷"]=1;});
+    var parts=[];
+    Object.keys(papers).forEach(function(p){
+      var all=BANK_ROWS.filter(function(r){return (r["来源试卷"]||"未命名试卷")===p;});
+      var d=all.filter(function(r){return r["答案"];}).length;
+      parts.push(p+" "+d+"/"+all.length);
+    });
+    box.textContent="答案录入进度："+done+"/"+total+" 题 ｜ "+parts.join("；");
+    box.setAttribute("data-sp-bindable","database");box.setAttribute("data-sp-database-id",BANK_ID);
+  }
+  function fillAnsPaperSelect(){
+    var sel=document.getElementById("ansPaper");if(!sel)return;
+    var papers=bankPaperList();
+    sel.innerHTML='<option value="">全部试卷</option>';
+    papers.forEach(function(p){var o=document.createElement("option");o.value=p;o.textContent=p;sel.appendChild(o);});
+  }
+  function renderAnswer(){
+    var box=document.getElementById("answerBody");if(!box)return;
+    var fp=document.getElementById("ansPaper").value;
+    var fs=document.getElementById("ansStatus").value;
+    var kw=document.getElementById("ansSearch").value.trim();
+    var rows=BANK_ROWS.slice();
+    if(fp)rows=rows.filter(function(r){return (r["来源试卷"]||"未命名试卷")===fp;});
+    if(fs==="done")rows=rows.filter(function(r){return !!r["答案"];});
+    if(fs==="todo")rows=rows.filter(function(r){return !r["答案"];});
+    if(kw)rows=rows.filter(function(r){return ((r["题干"]||"")+(r["答案"]||"")).indexOf(kw)>=0;});
+    rows.sort(function(a,b){
+      var pa=(a["来源试卷"]||""),pb=(b["来源试卷"]||"");
+      if(pa!==pb)return pa<pb?-1:1;
+      var na=parseInt(a["题号"],10)||0,nb=parseInt(b["题号"],10)||0;return na-nb;
+    });
+    var cnt=document.getElementById("ansCount");
+    if(cnt)cnt.textContent="共 "+rows.length+" 题";
+    box.innerHTML="";
+    if(!rows.length){var e=document.createElement("div");e.className="empty";e.textContent="没有匹配的题目";box.appendChild(e);return;}
+    var lastPaper=null;
+    rows.forEach(function(r){
+      var paper=r["来源试卷"]||"未命名试卷";
+      if(paper!==lastPaper){
+        var ph=document.createElement("div");ph.className="q";
+        ph.textContent="📄 "+paper;
+        ph.style.cssText="margin:18px 0 8px;padding:8px 12px;background:#232a44;border-radius:8px;font-size:15px;color:#aab4ff";
+        box.appendChild(ph);lastPaper=paper;
+      }
+      var item=document.createElement("div");item.className="mistake-item";
+      var hd=document.createElement("div");hd.className="hd";
+      var left=document.createElement("div");
+      var t=document.createElement("div");t.className="q";
+      t.textContent="第"+r["题号"]+"题 · "+r["题型"];
+      t.setAttribute("data-sp-bindable","database");t.setAttribute("data-sp-database-id",BANK_ID);
+      left.appendChild(t);
+      if(!r["答案"]){var todo=document.createElement("span");todo.className="tag w";todo.textContent="待录入";todo.style.marginLeft="8px";left.appendChild(todo);}
+      var st=document.createElement("div");st.className="meta";st.textContent=(r["题干"]||"").slice(0,110);
+      st.setAttribute("data-sp-bindable","database");st.setAttribute("data-sp-database-id",BANK_ID);left.appendChild(st);
+      hd.appendChild(left);item.appendChild(hd);
+      if(r["答案"]){
+        var a=document.createElement("div");a.className="ans";
+        a.textContent=ANSWER_VISIBLE?("✓ 答案："+r["答案"]):"✓ 答案：（已隐藏，点上方按钮显示）";
+        a.style.color="#4ade80";
+        a.setAttribute("data-sp-bindable","database");a.setAttribute("data-sp-database-id",BANK_ID);item.appendChild(a);
+      }
+      if(r["解析"]&&ANSWER_VISIBLE){
+        var ex=document.createElement("div");ex.className="ans";ex.textContent="解析："+r["解析"];
+        ex.style.color="#9aa3c0";
+        ex.setAttribute("data-sp-bindable","database");ex.setAttribute("data-sp-database-id",BANK_ID);item.appendChild(ex);
+      }
+      box.appendChild(item);
+    });
+  }
+  function initAnswer(){
+    fillAnsPaperSelect();renderAnswerStats();renderAnswer();
+    ["ansPaper","ansStatus"].forEach(function(id){var el=document.getElementById(id);if(el)el.onchange=renderAnswer;});
+    var sb=document.getElementById("ansSearch");if(sb)sb.oninput=renderAnswer;
+    var tg=document.getElementById("ansToggle");
+    if(tg)tg.onclick=function(){
+      ANSWER_VISIBLE=!ANSWER_VISIBLE;
+      tg.textContent=ANSWER_VISIBLE?"👁 隐藏答案":"👁 显示答案";
+      renderAnswer();
+    };
+  }
+
+  function renderAll(){
+    renderKPI(); renderScoreChart(); renderScoreTable(); renderTask(); renderMistake();
+  }
+
+  function refresh(){
+    gmsg("加载中…");
+    Promise.all([fetchAll("score"),fetchAll("task"),fetchAll("mistake")])
+      .then(function(res){
+        ALL.score=res[0];ALL.task=res[1];ALL.mistake=res[2];
+        renderAll();gmsg("");
+      })
+      .catch(function(e){console.error(e);gmsg("加载失败，请刷新重试");});
+  }
+
+  function bindTabs(){
+    $all(".tab").forEach(function(t){
+      t.addEventListener("click",function(){
+        $all(".tab").forEach(function(x){x.classList.remove("active");});
+        $all(".view").forEach(function(x){x.classList.remove("active");});
+        t.classList.add("active");
+        var v=document.getElementById(t.getAttribute("data-view"));if(v)v.classList.add("active");
+      });
+    });
+  }
+
+  function init(){
+    bindTabs();
+    if(document.getElementById("bankBody")){
+      initBank().then(function(){
+        var fp=document.getElementById("filterBankPaper");if(fp)fp.onchange=renderBank;
+        initPicker();
+        initAnswer();
+      });
+    }
+    if(!db){
+      gmsg("当前环境未加载数据服务，页面以只读预览模式展示");
+      $("#scoreChart").className="empty";$("#scoreChart").textContent="数据服务不可用";
+      return;
+    }
+    var forms=[["formScore","score","msgScore","保存成绩"],["formTask","task","msgTask","添加任务"],["formMistake","mistake","msgMistake","加入错题本"]];
+    Promise.all([loadSchema("score"),loadSchema("task"),loadSchema("mistake")])
+      .then(function(){
+        fillSelects();
+        forms.forEach(function(f){
+          var form=document.getElementById(f[0]);
+          draftRestore(form,f[1]);bindDraft(form,f[1]);submit(form,f[1],"#"+f[2],f[3]);
+        });
+        // filters
+        $("#filterScoreSubject").onchange=renderScoreTable;
+        $("#clearScoreFilter").onclick=function(){$("#filterScoreSubject").value="";renderScoreTable();};
+        $("#filterTaskStatus").onchange=renderTask;
+        $("#clearTaskFilter").onclick=function(){$("#filterTaskStatus").value="";renderTask();};
+        $("#filterMistakeSubject").onchange=renderMistake;
+        $("#filterMistakeMaster").onchange=renderMistake;
+        $("#clearMistakeFilter").onclick=function(){$("#filterMistakeSubject").value="";$("#filterMistakeMaster").value="";renderMistake();};
+        return refresh();
+      })
+      .catch(function(e){console.error(e);gmsg("初始化失败，请刷新重试");});
+  }
+
+  // 暴露给 auth.js：登录成功后才启动看板
+  window.GK_START_APP = function(){ init(); };
+})();
+</script>
+
+<!-- 题库选题弹窗 -->
+<div id="bankPicker" style="display:none; position:fixed; inset:0; background:rgba(8,10,20,.85); z-index:9999; padding:20px; overflow:auto">
+  <div style="max-width:820px; margin:20px auto; background:#191d31; border:1px solid #2c3352; border-radius:16px; padding:20px">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px">
+      <h2 style="margin:0; font-size:18px">📄 从试卷题库选题</h2>
+      <button class="btn ghost mini" id="closeBankPicker" type="button">✕ 关闭</button>
+    </div>
+    <div class="toolbar">
+      <select id="pickPaper"><option value>全部试卷</option></select>
+      <select id="pickSubject"><option value>全部科目</option></select>
+      <input id="pickSearch" placeholder="搜索题干关键词">
+      <span class="msg" id="pickCount"></span>
+    </div>
+    <div id="pickList" style="max-height:56vh; overflow:auto"><div class="loading">加载中…</div></div>
+  </div>
+</div>
+</body>
+</html>
