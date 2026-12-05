@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>试卷题库 · 高三冲刺学习看板</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">📘</div>
+    <h1>高三冲刺学习看板</h1>
+    <p class="auth-sub">登录后，你的成绩、任务与错题将安全同步到云端</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-mode="login">登录</button>
+      <button type="button" class="auth-tab" data-mode="signup">注册</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label>邮箱</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+      <label>密码</label>
+      <input id="authPassword" type="password" placeholder="至少 6 位" autocomplete="current-password" required>
+      <p id="authMsg" class="auth-msg"></p>
+      <button type="submit" class="btn auth-submit" id="authSubmit">登录</button>
+    </form>
+    <p class="auth-tip" id="authTip">还没有账号？点上方「注册」即可创建</p>
+  </div>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">📘</div>
+      <div>
+        <h1>高三冲刺学习看板</h1>
+        <p>成绩 · 任务 · 错题 —— 每一分努力都看得见</p>
+      </div>
+    </div>
+    <div class="countdown">
+      <b id="streakDays">—</b>
+      <span>已记录学习天数</span>
+    </div>
+    <div id="userBar" class="userbar" style="display:none">
+      <span id="userEmail"></span>
+      <button type="button" class="btn ghost mini" id="btnLogout">退出</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi a"><div class="ic">📝</div><div class="lbl">考试记录</div><div class="val" id="kpiExam">0</div><div class="hint">累计录入成绩次数</div></div>
+    <div class="kpi b"><div class="ic">📈</div><div class="lbl">最近平均分</div><div class="val" id="kpiAvg">—</div><div class="hint">按得分率折算百分制</div></div>
+    <div class="kpi c"><div class="ic">✅</div><div class="lbl">待办任务</div><div class="val" id="kpiTask">0</div><div class="hint">未完成的学习任务</div></div>
+    <div class="kpi d"><div class="ic">📕</div><div class="lbl">待攻克错题</div><div class="val" id="kpiWrong">0</div><div class="hint">尚未完全掌握</div></div>
+  </div>
+
+  <p class="msg" id="globalMsg" role="status"></p>
+
+  <div class="tabs" role="tablist">
+    <a class="tab" data-page="score" href="index.html">📊 成绩趋势</a>
+    <a class="tab" data-page="task" href="tasks.html">✅ 任务管理</a>
+    <a class="tab" data-page="mistake" href="mistakes.html">📕 错题本</a>
+    <a class="tab active" data-page="bank" href="bank.html">📄 试卷题库</a>
+    <a class="tab" data-page="answer" href="answer.html">✅ 答案解析</a>
+    <a class="tab" data-page="lib" href="lib.html">🔗 题库资源</a>
+  </div>
+
+  <section class="view active" id="v-bank">
+    <div class="card">
+      <h2>📄 试卷题库 · 按试卷浏览</h2>
+      <p class="desc">题库以「整套试卷」为单位收录，点开试卷查看其中各题。带「含图」标记的题含结构式/装置图，文字层无法完整还原图形，请对照原卷查看。</p>
+      <div class="toolbar">
+        <select id="filterBankPaper"><option value>全部试卷</option></select>
+        <select id="filterBankType"><option value>全部题型</option><option value="选择题">选择题</option><option value="非选择题">非选择题</option></select>
+        <select id="filterBankFig"><option value>全部题目</option><option value="是">仅含图题</option><option value="否">仅纯文字题</option></select>
+        <input id="searchBank" placeholder="搜索题干关键词，如：石墨烯">
+        <button class="btn ghost mini" id="resetBank">重置</button>
+        <span class="msg" id="bankCount"></span>
+      </div>
+      <div class="note" id="paperStats" style="margin:0 0 14px"></div>
+      <!-- 上传试卷并解析 -->
+      <details class="upload-box" id="uploadBox">
+        <summary>⬆️ 上传试卷 PDF，自动解析入库（点击展开）</summary>
+        <div class="upload-inner">
+          <div class="form-grid" style="margin:0">
+            <div class="field"><label>试卷名称（必填，用于题库分组）</label><input id="upPaper" placeholder="如：2027届广东高三11月上进联考·化学"></div>
+            <div class="field"><label>科目</label><select id="upSubject"></select></div>
+            <div class="field full"><label>选择 PDF 文件</label><input id="upFile" type="file" accept="application/pdf,.pdf"></div>
+            <div class="field full"><label class="chk"><input id="upForceOCR" type="checkbox"> 强制用 OCR 识别（扫描版/图片型 PDF 勾选；文字版不用勾）</label></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+            <button class="btn" id="upParse" type="button">🔍 解析试卷</button>
+            <span class="msg" id="upMsg"></span>
+          </div>
+          <div class="progress-wrap" id="upProgressWrap" style="display:none"><div class="progress" id="upProgress"></div></div>
+          <div id="upPreview" style="margin-top:14px"></div>
+        </div>
+      </details>
+
+      <div class="paper-toolbar">
+        <button class="btn ghost mini" id="paperExpandAll" type="button">📂 展开全部</button>
+        <button class="btn ghost mini" id="paperCollapseAll" type="button">📁 收起全部</button>
+      </div>
+      <div id="bankBody"><div class="loading">加载中…</div></div>
+    </div>
+  </section>
+
+  <p style="text-align:center; color:var(--muted); font-size:12px; margin-top:30px">数据保存在你自己的 Supabase 云端 · 换设备也能同步 · 加油，未来可期 ✨</p>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="supabase-adapter.js"></script>
+  <script src="auth.js"></script>
+  <script src="js/core.js"></script>
+  <script src="vendor/pdf.min.js"></script>
+  <script src="vendor/tesseract.min.js"></script>
+  <script src="pdf-parser.js"></script>
+  <script src="js/page-bank.js"></script>
+
+</body>
+</html>

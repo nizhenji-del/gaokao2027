@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>任务管理 · 高三冲刺学习看板</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">📘</div>
+    <h1>高三冲刺学习看板</h1>
+    <p class="auth-sub">登录后，你的成绩、任务与错题将安全同步到云端</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-mode="login">登录</button>
+      <button type="button" class="auth-tab" data-mode="signup">注册</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label>邮箱</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+      <label>密码</label>
+      <input id="authPassword" type="password" placeholder="至少 6 位" autocomplete="current-password" required>
+      <p id="authMsg" class="auth-msg"></p>
+      <button type="submit" class="btn auth-submit" id="authSubmit">登录</button>
+    </form>
+    <p class="auth-tip" id="authTip">还没有账号？点上方「注册」即可创建</p>
+  </div>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">📘</div>
+      <div>
+        <h1>高三冲刺学习看板</h1>
+        <p>成绩 · 任务 · 错题 —— 每一分努力都看得见</p>
+      </div>
+    </div>
+    <div class="countdown">
+      <b id="streakDays">—</b>
+      <span>已记录学习天数</span>
+    </div>
+    <div id="userBar" class="userbar" style="display:none">
+      <span id="userEmail"></span>
+      <button type="button" class="btn ghost mini" id="btnLogout">退出</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi a"><div class="ic">📝</div><div class="lbl">考试记录</div><div class="val" id="kpiExam">0</div><div class="hint">累计录入成绩次数</div></div>
+    <div class="kpi b"><div class="ic">📈</div><div class="lbl">最近平均分</div><div class="val" id="kpiAvg">—</div><div class="hint">按得分率折算百分制</div></div>
+    <div class="kpi c"><div class="ic">✅</div><div class="lbl">待办任务</div><div class="val" id="kpiTask">0</div><div class="hint">未完成的学习任务</div></div>
+    <div class="kpi d"><div class="ic">📕</div><div class="lbl">待攻克错题</div><div class="val" id="kpiWrong">0</div><div class="hint">尚未完全掌握</div></div>
+  </div>
+
+  <p class="msg" id="globalMsg" role="status"></p>
+
+  <div class="tabs" role="tablist">
+    <a class="tab" data-page="score" href="index.html">📊 成绩趋势</a>
+    <a class="tab active" data-page="task" href="tasks.html">✅ 任务管理</a>
+    <a class="tab" data-page="mistake" href="mistakes.html">📕 错题本</a>
+    <a class="tab" data-page="bank" href="bank.html">📄 试卷题库</a>
+    <a class="tab" data-page="answer" href="answer.html">✅ 答案解析</a>
+    <a class="tab" data-page="lib" href="lib.html">🔗 题库资源</a>
+  </div>
+
+  <section class="view active" id="v-task">
+    <div class="grid2">
+      <div class="card">
+        <h2>添加学习任务</h2>
+        <p class="desc">按科目拆解目标，完成后点状态即可切换。</p>
+        <form class="form-grid" id="formTask" novalidate>
+          <div class="field full"><label>任务名称</label><input name="任务名称" placeholder="如：刷完数学导数专题卷" required></div>
+          <div class="field"><label>科目</label><select data-select="task:科目" name="科目" required><option value>请选择</option></select></div>
+          <div class="field"><label>优先级</label><select data-select="task:优先级" name="优先级" required><option value>请选择</option></select></div>
+          <div class="field"><label>状态</label><select data-select="task:状态" name="状态" required><option value>请选择</option></select></div>
+          <div class="field"><label>截止日期</label><input name="截止日期" type="date"></div>
+          <div class="field full"><label>备注（选填）</label><input name="备注" placeholder="如：限时 40 分钟"></div>
+          <div class="actions"><button class="btn" type="submit">添加任务</button><span class="msg" id="msgTask"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>任务进度</h2>
+        <p class="desc">按状态统计，快速掌握复习节奏。</p>
+        <div class="loading" id="taskStats">加载中…</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">任务清单</h2>
+        <select id="filterTaskStatus"><option value>全部状态</option></select>
+        <button class="btn ghost mini" id="clearTaskFilter">重置</button>
+      </div>
+      <table>
+        <thead><tr><th>任务</th><th>科目</th><th>优先级</th><th>状态</th><th>截止日期</th><th>操作</th></tr></thead>
+        <tbody id="taskBody"><tr><td class="loading" colspan="6">加载中…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <p style="text-align:center; color:var(--muted); font-size:12px; margin-top:30px">数据保存在你自己的 Supabase 云端 · 换设备也能同步 · 加油，未来可期 ✨</p>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="supabase-adapter.js"></script>
+  <script src="auth.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/page-task.js"></script>
+
+</body>
+</html>

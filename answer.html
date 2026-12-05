@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>答案解析 · 高三冲刺学习看板</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">📘</div>
+    <h1>高三冲刺学习看板</h1>
+    <p class="auth-sub">登录后，你的成绩、任务与错题将安全同步到云端</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-mode="login">登录</button>
+      <button type="button" class="auth-tab" data-mode="signup">注册</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label>邮箱</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+      <label>密码</label>
+      <input id="authPassword" type="password" placeholder="至少 6 位" autocomplete="current-password" required>
+      <p id="authMsg" class="auth-msg"></p>
+      <button type="submit" class="btn auth-submit" id="authSubmit">登录</button>
+    </form>
+    <p class="auth-tip" id="authTip">还没有账号？点上方「注册」即可创建</p>
+  </div>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">📘</div>
+      <div>
+        <h1>高三冲刺学习看板</h1>
+        <p>成绩 · 任务 · 错题 —— 每一分努力都看得见</p>
+      </div>
+    </div>
+    <div class="countdown">
+      <b id="streakDays">—</b>
+      <span>已记录学习天数</span>
+    </div>
+    <div id="userBar" class="userbar" style="display:none">
+      <span id="userEmail"></span>
+      <button type="button" class="btn ghost mini" id="btnLogout">退出</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi a"><div class="ic">📝</div><div class="lbl">考试记录</div><div class="val" id="kpiExam">0</div><div class="hint">累计录入成绩次数</div></div>
+    <div class="kpi b"><div class="ic">📈</div><div class="lbl">最近平均分</div><div class="val" id="kpiAvg">—</div><div class="hint">按得分率折算百分制</div></div>
+    <div class="kpi c"><div class="ic">✅</div><div class="lbl">待办任务</div><div class="val" id="kpiTask">0</div><div class="hint">未完成的学习任务</div></div>
+    <div class="kpi d"><div class="ic">📕</div><div class="lbl">待攻克错题</div><div class="val" id="kpiWrong">0</div><div class="hint">尚未完全掌握</div></div>
+  </div>
+
+  <p class="msg" id="globalMsg" role="status"></p>
+
+  <div class="tabs" role="tablist">
+    <a class="tab" data-page="score" href="index.html">📊 成绩趋势</a>
+    <a class="tab" data-page="task" href="tasks.html">✅ 任务管理</a>
+    <a class="tab" data-page="mistake" href="mistakes.html">📕 错题本</a>
+    <a class="tab" data-page="bank" href="bank.html">📄 试卷题库</a>
+    <a class="tab active" data-page="answer" href="answer.html">✅ 答案解析</a>
+    <a class="tab" data-page="lib" href="lib.html">🔗 题库资源</a>
+  </div>
+
+  <section class="view active" id="v-answer">
+    <div class="card">
+      <h2>✅ 答案解析 · 自动对应题目</h2>
+      <p class="desc">答案按「试卷 + 题号」自动匹配到对应题目。把答案文本或答案图片发给我，我解析后填入，这里就能逐题查看。未录入的题会标记「待录入」。</p>
+      <div id="answerStats" class="note" style="margin:0 0 14px"></div>
+      <div class="toolbar">
+        <select id="ansPaper"><option value="">全部试卷</option></select>
+        <select id="ansStatus"><option value="">全部题目</option><option value="done">已录入答案</option><option value="todo">待录入答案</option></select>
+        <input id="ansSearch" placeholder="搜索题干或答案">
+        <button type="button" class="btn ghost mini" id="ansToggle">👁 隐藏答案</button>
+        <span id="ansCount" class="msg"></span>
+      </div>
+      <div id="answerBody"><div class="loading">加载中…</div></div>
+    </div>
+  </section>
+
+  <p style="text-align:center; color:var(--muted); font-size:12px; margin-top:30px">数据保存在你自己的 Supabase 云端 · 换设备也能同步 · 加油，未来可期 ✨</p>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="supabase-adapter.js"></script>
+  <script src="auth.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/page-answer.js"></script>
+
+</body>
+</html>

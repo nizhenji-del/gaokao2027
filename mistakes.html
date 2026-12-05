@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>错题本 · 高三冲刺学习看板</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">📘</div>
+    <h1>高三冲刺学习看板</h1>
+    <p class="auth-sub">登录后，你的成绩、任务与错题将安全同步到云端</p>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" data-mode="login">登录</button>
+      <button type="button" class="auth-tab" data-mode="signup">注册</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label>邮箱</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+      <label>密码</label>
+      <input id="authPassword" type="password" placeholder="至少 6 位" autocomplete="current-password" required>
+      <p id="authMsg" class="auth-msg"></p>
+      <button type="submit" class="btn auth-submit" id="authSubmit">登录</button>
+    </form>
+    <p class="auth-tip" id="authTip">还没有账号？点上方「注册」即可创建</p>
+  </div>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">📘</div>
+      <div>
+        <h1>高三冲刺学习看板</h1>
+        <p>成绩 · 任务 · 错题 —— 每一分努力都看得见</p>
+      </div>
+    </div>
+    <div class="countdown">
+      <b id="streakDays">—</b>
+      <span>已记录学习天数</span>
+    </div>
+    <div id="userBar" class="userbar" style="display:none">
+      <span id="userEmail"></span>
+      <button type="button" class="btn ghost mini" id="btnLogout">退出</button>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi a"><div class="ic">📝</div><div class="lbl">考试记录</div><div class="val" id="kpiExam">0</div><div class="hint">累计录入成绩次数</div></div>
+    <div class="kpi b"><div class="ic">📈</div><div class="lbl">最近平均分</div><div class="val" id="kpiAvg">—</div><div class="hint">按得分率折算百分制</div></div>
+    <div class="kpi c"><div class="ic">✅</div><div class="lbl">待办任务</div><div class="val" id="kpiTask">0</div><div class="hint">未完成的学习任务</div></div>
+    <div class="kpi d"><div class="ic">📕</div><div class="lbl">待攻克错题</div><div class="val" id="kpiWrong">0</div><div class="hint">尚未完全掌握</div></div>
+  </div>
+
+  <p class="msg" id="globalMsg" role="status"></p>
+
+  <div class="tabs" role="tablist">
+    <a class="tab" data-page="score" href="index.html">📊 成绩趋势</a>
+    <a class="tab" data-page="task" href="tasks.html">✅ 任务管理</a>
+    <a class="tab active" data-page="mistake" href="mistakes.html">📕 错题本</a>
+    <a class="tab" data-page="bank" href="bank.html">📄 试卷题库</a>
+    <a class="tab" data-page="answer" href="answer.html">✅ 答案解析</a>
+    <a class="tab" data-page="lib" href="lib.html">🔗 题库资源</a>
+  </div>
+
+  <section class="view active" id="v-mistake">
+    <div class="grid2">
+      <div class="card">
+        <h2>记录一道错题</h2>
+        <p class="desc">写清错因与正解，复习效率翻倍。</p>
+        <form class="form-grid" id="formMistake" novalidate>
+          <input id="mistakeBankId" name="来源题目ID" type="hidden">
+          <div class="field full"><button class="btn ghost" id="openBankPicker" type="button" style="width:100%">🔍 从试卷题库选题（搜索已上传试卷的题目，一键填充）</button></div>
+          <div class="field full"><label>题目 / 知识点</label><input name="题目知识点" placeholder="如：函数零点与导数结合题" required></div>
+          <div class="field"><label>科目</label><select data-select="mistake:科目" name="科目" required><option value>请选择</option></select></div>
+          <div class="field"><label>错因</label><select data-select="mistake:错因" name="错因" required><option value>请选择</option></select></div>
+          <div class="field"><label>掌握程度</label><select data-select="mistake:掌握程度" name="掌握程度" required><option value>请选择</option></select></div>
+          <div class="field"><label>记录日期</label><input name="记录日期" required type="date"></div>
+          <div class="field full"><label>题目来源链接（选填，可粘贴题库题目网址）</label><input name="题目链接" placeholder="https://..."></div>
+          <div class="field full"><label>正解 / 复盘（选填）</label><textarea name="正解复盘" placeholder="正确思路、易错点、下次注意…"></textarea></div>
+          <div class="actions"><button class="btn" type="submit">加入错题本</button><span class="msg" id="msgMistake"></span></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>错题分布</h2>
+        <p class="desc">按科目统计，找出最该补的短板。</p>
+        <div class="loading" id="mistakeStats">加载中…</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0">错题清单</h2>
+        <select id="filterMistakeSubject"><option value>全部科目</option></select>
+        <select id="filterMistakeMaster"><option value>全部掌握程度</option></select>
+        <button class="btn ghost mini" id="exportMistakes" type="button">📄 导出 Word</button>
+        <button class="btn ghost mini" id="clearMistakeFilter">重置</button>
+      </div>
+      <div id="mistakeBody"><div class="loading">加载中…</div></div>
+    </div>
+  </section>
+
+  <p style="text-align:center; color:var(--muted); font-size:12px; margin-top:30px">数据保存在你自己的 Supabase 云端 · 换设备也能同步 · 加油，未来可期 ✨</p>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="supabase-adapter.js"></script>
+  <script src="auth.js"></script>
+  <script src="js/core.js"></script>
+  <script src="vendor/docx.umd.js"></script>
+  <script src="js/export-word.js"></script>
+  <script src="js/page-mistake.js"></script>
+<div id="bankPicker" style="display:none; position:fixed; inset:0; background:rgba(8,10,20,.85); z-index:9999; padding:20px; overflow:auto">
+  <div style="max-width:820px; margin:20px auto; background:#191d31; border:1px solid #2c3352; border-radius:16px; padding:20px">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px">
+      <h2 style="margin:0; font-size:18px">📄 从试卷题库选题</h2>
+      <button class="btn ghost mini" id="closeBankPicker" type="button">✕ 关闭</button>
+    </div>
+    <div class="toolbar">
+      <select id="pickPaper"><option value>全部试卷</option></select>
+      <select id="pickSubject"><option value>全部科目</option></select>
+      <input id="pickSearch" placeholder="搜索题干关键词">
+      <span class="msg" id="pickCount"></span>
+    </div>
+    <div id="pickList" style="max-height:56vh; overflow:auto"><div class="loading">加载中…</div></div>
+  </div>
+</div>
+</body>
+</html>
