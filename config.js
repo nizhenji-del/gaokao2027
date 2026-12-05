@@ -13,8 +13,8 @@
  *    数据安全由 Supabase 的 RLS 策略控制（见 sql/schema.sql）。
  * ============================================================ */
 window.GK_CONFIG = {
-  SUPABASE_URL: "https://YOUR_PROJECT.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_ANON_PUBLIC_KEY",
+  SUPABASE_URL: "https://spftnoejizphtnuohslx.supabase.co/",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNwZnRub2VqaXpwaHRudW9oc2x4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDU1NDcsImV4cCI6MjExMTk4MTU0N30.0ESI0wlbjiQ0awuJxTWNwYbj-M9MSqRnMymWGxTVWEA",
 
   // 数据表名（与 sql/schema.sql 保持一致，一般不用改）
   TABLES: {
